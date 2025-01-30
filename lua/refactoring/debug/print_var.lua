@@ -47,6 +47,13 @@ function M.get_print_var_statement(opts, refactor)
     return print_var_statement
 end
 
+local function is_visual()
+    return vim.fn.line("'<") == vim.fn.line("'[")
+        and vim.fn.col("'<") == vim.fn.col("'[")
+        and vim.fn.line("'>") == vim.fn.line("']")
+        and vim.fn.col("'>") == vim.fn.col("']")
+end
+
 ---@param bufnr integer
 ---@param config Config
 function M.printDebug(bufnr, config)
@@ -91,7 +98,7 @@ function M.printDebug(bufnr, config)
                     if
                         refactor.ts.should_check_parent_node_print_var(
                             parent_node:type()
-                        )
+                        ) and not is_visual()
                     then
                         variable = vim.treesitter.get_node_text(
                             parent_node,
